@@ -2,7 +2,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://promptwars.onrender.com/api/:path*"
+      "destination": "https://promptwars-ruez.onrender.com/api/:path*"
     },
     {
       "source": "/(.*)",
