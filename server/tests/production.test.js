@@ -7,10 +7,12 @@ import { createApp } from '../src/app.js';
 
 describe('Production Configuration & Security', () => {
   const originalEnv = process.env.NODE_ENV;
+  const originalOrigin = process.env.CLIENT_ORIGIN;
   let tempDistDir = null;
 
   afterEach(() => {
     process.env.NODE_ENV = originalEnv;
+    process.env.CLIENT_ORIGIN = originalOrigin;
     if (tempDistDir) {
       rmSync(tempDistDir, { recursive: true, force: true });
       tempDistDir = null;
@@ -68,11 +70,22 @@ describe('Production Configuration & Security', () => {
     process.env.NODE_ENV = 'production';
     const app = createApp({ serveClient: false });
 
-    // Trigger a malformed JSON body error (400) vs generic server error check via invalid route/error
     const res = await request(app)
       .post('/api/tutor/sessions')
       .set('Origin', 'https://untrusted-origin.example.com');
 
     expect(res.headers['access-control-allow-origin']).toBeUndefined();
+  });
+
+  it('allows configured CLIENT_ORIGIN (normalizing trailing slashes) for CORS', async () => {
+    process.env.CLIENT_ORIGIN = 'https://promptwars-lovat.vercel.app/, http://localhost:5173';
+    const app = createApp({ serveClient: false });
+
+    const res = await request(app)
+      .get('/api/health')
+      .set('Origin', 'https://promptwars-lovat.vercel.app');
+
+    expect(res.status).toBe(200);
+    expect(res.headers['access-control-allow-origin']).toBe('https://promptwars-lovat.vercel.app');
   });
 });

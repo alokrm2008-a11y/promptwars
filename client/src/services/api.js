@@ -1,3 +1,11 @@
+const API_BASE_URL = (
+  import.meta.env.VITE_API_BASE_URL || ''
+).replace(/\/+$/, '');
+
+export function buildApiUrl(path) {
+  return `${API_BASE_URL}${path}`;
+}
+
 export class ApiError extends Error {
   constructor(message, status = 0) {
     super(message);
@@ -6,7 +14,8 @@ export class ApiError extends Error {
   }
 }
 
-async function requestJson(url, options = {}) {
+async function requestJson(path, options = {}) {
+  const url = buildApiUrl(path);
   let response;
   try {
     response = await fetch(url, {

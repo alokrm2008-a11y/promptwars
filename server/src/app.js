@@ -15,7 +15,7 @@ function parseAllowedOrigins() {
   const raw = process.env.CLIENT_ORIGIN || 'http://localhost:5173';
   return raw
     .split(',')
-    .map((origin) => origin.trim())
+    .map((origin) => origin.trim().replace(/\/+$/, ''))
     .filter(Boolean);
 }
 
